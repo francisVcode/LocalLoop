@@ -1,0 +1,5 @@
+# Let Git handle line endings (Windows and Mac/Linux members can work together)
+* text=auto
+
+# The Chart.js file is a third-party library, so GitHub should not count it as our code
+public/vendor/* linguist-vendored

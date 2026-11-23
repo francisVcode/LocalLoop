@@ -1,0 +1,24 @@
+{
+  "name": "localloop",
+  "version": "1.0.0",
+  "description": "LocalLoop - community marketplace and simple business toolkit (SIA101 project)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "test": "node test/smoke.js",
+    "test:ui": "node test/ui.js",
+    "test:e2e": "node test/e2e.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.1.1",
+    "jsdom": "^31.0.1"
+  }
+}

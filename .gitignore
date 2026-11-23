@@ -1,0 +1,15 @@
+# Libraries installed by npm install (large, and anyone can recreate them)
+node_modules/
+
+# Secrets and local settings: never commit these
+.env
+
+# Logs and test output
+*.log
+npm-debug.log*
+charts/
+coverage/
+
+# Operating system files
+.DS_Store
+Thumbs.db

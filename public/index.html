@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LocalLoop</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5EF;--card:#fff;--ink:#14231E;--mut:#5E6E67;--line:#DDE4DC;--g:#1C7A5A;--soft:#E1EFE6;--m:#F0A92B;--r:#D4452F;--on:#fff;--font:'Bricolage Grotesque',system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0E1814;--card:#16251F;--ink:#E8F1EC;--mut:#93A69C;--line:#27382F;--g:#3FB88B;--soft:#1B3328;--on:#08140F}}
+:root[data-theme=dark]{--bg:#0E1814;--card:#16251F;--ink:#E8F1EC;--mut:#93A69C;--line:#27382F;--g:#3FB88B;--soft:#1B3328;--on:#08140F}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px}
+#app{height:100%;max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+header{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.02em}h2{font-size:17px;margin:14px 0 8px}
+.pts{background:var(--m);color:#2A1D00;border-radius:99px;padding:5px 12px;font-weight:800;font-size:13px}
+main{flex:1;overflow-y:auto;padding:0 16px 16px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 0 8px;font:inherit;font-size:11px;cursor:pointer}
+nav button b{display:block;font-size:19px;font-weight:400}nav button.on{color:var(--g);font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.card[role=button]{cursor:pointer}
+.row{display:flex;gap:12px;align-items:center}.sp{justify-content:space-between}.grow{flex:1;min-width:0}
+.em{width:54px;height:54px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:28px;flex:none}
+.mut{color:var(--mut);font-size:13px}.price{font-weight:800}.was{text-decoration:line-through;color:var(--mut);font-weight:400;font-size:13px;margin-left:4px}
+.tag{display:inline-block;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--soft);color:var(--g)}
+.tag.s{background:var(--m);color:#2A1D00}.tag.r{background:var(--r);color:#fff}
+input,select,textarea{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:10px}
+textarea{resize:vertical}
+label.f{display:block;font-size:13px;color:var(--mut);margin:2px 0 4px}
+.err{color:var(--r);font-size:13px;min-height:18px;margin:0 0 8px}
+.two{display:flex;gap:10px}.two>div{flex:1;min-width:0}
+.icons{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.auth{padding:28px 20px;overflow-y:auto}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--g);color:var(--on);border-color:var(--g)}
+.btn{border:0;background:var(--g);color:var(--on);border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer;width:100%}
+.btn.sm{width:auto;padding:7px 12px;font-size:13px}.btn.o{background:none;color:var(--g);border:1.5px solid var(--g)}.btn:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card[role=button]:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:5}
+.sheet>div{background:var(--bg);width:100%;max-width:430px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px 22px;max-height:88%;overflow-y:auto;animation:up .2s ease-out}
+.sheet>div.still{animation:none}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@media(prefers-reduced-motion:reduce){.sheet>div{animation:none}}
+.steps{display:flex;gap:4px;margin:10px 0 6px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps i.d{background:var(--g)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}.bar i.l{background:var(--r)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:110px;margin:10px 0 4px}.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mut)}
+.chart i{width:100%;background:var(--g);border-radius:5px 5px 0 0;display:block;margin-bottom:3px}
+.star{border:0;background:none;font-size:24px;cursor:pointer;color:var(--m);padding:0 2px}
+.opt{display:flex;gap:8px;margin:10px 0}.opt button{flex:1}
+.chartbox{position:relative;height:210px;margin-top:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:398px;bottom:72px;background:var(--ink);color:var(--bg);border-radius:12px;padding:11px 14px;font-size:14px;z-index:9;display:none}
+</style></head><body>
+<div id="app"></div><div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
+<!-- Third-party component: Chart.js v4.6.1 (MIT), stored locally so charts also work offline -->
+<script src="/vendor/chart.umd.js"></script>
+<script>
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=n=>'₱'+Number(n).toLocaleString('en-PH',{maximumFractionDigits:2});
+const fmt=s=>{const d=new Date(String(s).replace(' ','T'));return isNaN(d)?'':d.toLocaleDateString('en',{month:'short',day:'numeric'})};
+const ST_LABEL={pending:'Requested',accepted:'Accepted',completed:'Completed',declined:'Declined',cancelled:'Cancelled'};
+const PAY_LABEL={gcash:'GCash',cash_on_pickup:'Cash on pickup'};
+const FREQ={weekly:'weekly',biweekly:'every 2 weeks',monthly:'monthly'};
+const ICONS=['🥖','🍡','🍱','🥫','☕','🥚','🧵','✂️','🔧','📐','🧺','🛍️'];
+const STEPS=['pending','accepted','completed'];
+const NEW_STATUS={accept:'accepted',decline:'declined',cancel:'cancelled',complete:'completed'};
+const TABS=[['market','🛒','Market'],['req','🤝','Requests'],['sell','🏪','My shop'],['circ','🪙','Circles'],['me','👤','Me']];
+
+let tok=null;try{tok=localStorage.getItem('ll_tok')}catch(e){}
+const S={tok,user:null,rating:null,unread:0,tab:'market',cat:'All',q:'',sub:'stock',mode:'login',authErr:'',
+  cats:null,listings:null,txs:null,mine:null,report:null,fc:null,circ:null,credit:null,notes:null,points:null,
+  admin:{open:false,listings:null,users:null},pay:'gcash',qty:1,sheetId:null,formIcon:ICONS[0]};
+const isSeller=()=>S.user&&['seller','both'].includes(S.user.role);
+
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',2600)}
+
+async function api(path,method='GET',body){
+  const r=await fetch('/api/v1'+path,{method,headers:{'Content-Type':'application/json',...(S.tok?{Authorization:'Bearer '+S.tok}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+  let d={};try{d=await r.json()}catch(e){}
+  if(r.status===401&&S.tok){logout(true);throw new Error(d.error||'Please log in again.')}
+  if(!r.ok)throw new Error(d.error||'Something went wrong. Please try again.');
+  return d;
+}
+const run=async fn=>{try{await fn()}catch(e){toast(e.message)}};
+
+// ---------- chart component (adapter around the Chart.js component) ----------
+// The rest of the app only calls LLChart.draw(...). Nothing else touches Chart.js,
+// so the library can be replaced by changing only this object.
+const LLChart={
+  list:{},
+  available(){return typeof window.Chart==='function'},
+  theme(){
+    const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
+    return{ink:v('--ink')||'#14231E',mut:v('--mut')||'#5E6E67',line:v('--line')||'#DDE4DC',card:v('--card')||'#fff',
+      g:v('--g')||'#1C7A5A',m:v('--m')||'#F0A92B',r:v('--r')||'#D4452F',font:v('--font')||'sans-serif'};
+  },
+  // id: canvas id | type: 'bar' or 'doughnut' | labels: [text] | datasets: [{label,data,color}]
+  // opts: {money, legend, horizontal}
+  draw(id,type,labels,datasets,opts={}){
+    const el=document.getElementById(id);
+    if(!el||!this.available())return null;
+    this.destroy(id);
+    const t=this.theme(),pal=[t.g,t.m,'#4C78C9','#8E6BBF','#2AA6A6',t.r,'#9AA84B','#C46B9A'];
+    const doughnut=type==='doughnut',hz=!!opts.horizontal;
+    const show=v=>opts.money?P(v):Number(v).toLocaleString();
+    const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const valueAxis={beginAtZero:true,grid:{color:t.line},ticks:{color:t.mut,font:{family:t.font},precision:0,callback:v=>show(v)}};
+    const nameAxis={grid:{display:false},ticks:{color:t.mut,font:{family:t.font},autoSkip:false}};
+    const cfg={type,
+      data:{labels,datasets:datasets.map((d,i)=>({
+        label:d.label,data:d.data,
+        backgroundColor:doughnut?pal.slice(0,d.data.length):(t[d.color]||d.color||pal[i]),
+        borderColor:doughnut?t.card:undefined,borderWidth:doughnut?2:0,borderRadius:doughnut?0:5}))},
+      options:{responsive:true,maintainAspectRatio:false,animation:reduce?false:{duration:400},
+        indexAxis:hz?'y':'x',
+        plugins:{
+          legend:{display:opts.legend!==false&&(doughnut||datasets.length>1),position:'bottom',labels:{color:t.ink,boxWidth:12,font:{family:t.font,size:12}}},
+          tooltip:{callbacks:{label:c=>{const v=doughnut?c.parsed:(hz?c.parsed.x:c.parsed.y);return (doughnut?c.label:c.dataset.label)+': '+show(v)}}}},
+        scales:doughnut?{}:(hz?{x:valueAxis,y:nameAxis}:{x:nameAxis,y:valueAxis})}};
+    this.list[id]=new window.Chart(el,cfg);
+    return this.list[id];
+  },
+  destroy(id){if(this.list[id]){this.list[id].destroy();delete this.list[id]}},
+  destroyAll(){Object.keys(this.list).forEach(id=>this.destroy(id))}
+};
+
+// draws the charts that belong to the screen that is currently showing
+function drawCharts(){
+  if(S.tab!=='sell')return;
+  if(S.sub==='rep'&&S.report&&S.report.total){
+    LLChart.draw('ch_sales','bar',S.report.days.map(d=>d.label),[{label:'Sales',data:S.report.days.map(d=>d.amount)}],{money:true,legend:false});
+    LLChart.draw('ch_best','doughnut',S.report.best.map(b=>b.title),[{label:'Sales',data:S.report.best.map(b=>b.amount)}],{money:true});
+  }
+  if(S.sub==='fc'&&S.fc){
+    const a=S.fc.filter(i=>i.enough);
+    if(a.length)LLChart.draw('ch_fc','bar',a.map(i=>i.title),[{label:'Stock now',data:a.map(i=>i.stock),color:'mut'},{label:'Expected sales, next 7 days',data:a.map(i=>i.expected),color:'g'}],{horizontal:true});
+  }
+}
+
+// ---------- login and register ----------
+function authView(){
+  const reg=S.mode==='register';
+  $('#app').innerHTML=`<div class="auth"><h1 style="font-size:30px">LocalLoop</h1><p class="mut">Buy, swap and sell with your neighbors.</p>
+  <div class="chips"><button class="chip ${!reg?'on':''}" onclick="S.mode='login';S.authErr='';R()">Log in</button><button class="chip ${reg?'on':''}" onclick="S.mode='register';S.authErr='';R()">Create account</button></div>
+  <form onsubmit="event.preventDefault();doAuth()">
+  ${reg?`<label class="f" for="a_name">Name</label><input id="a_name" autocomplete="name" required maxlength="100">`:''}
+  <label class="f" for="a_email">Email</label><input id="a_email" type="email" autocomplete="email" required maxlength="100">
+  <label class="f" for="a_pw">Password${reg?' (at least 8 characters)':''}</label><input id="a_pw" type="password" autocomplete="${reg?'new-password':'current-password'}" required minlength="${reg?8:1}">
+  ${reg?`<label class="f" for="a_area">Area (barangay or city)</label><input id="a_area" maxlength="100">
+  <label class="f" for="a_role">I want to</label><select id="a_role"><option value="buyer">Buy and swap</option><option value="both">Buy, swap and sell</option><option value="seller">Sell only</option></select>`:''}
+  <div class="err" id="a_err" role="alert">${esc(S.authErr)}</div>
+  <button class="btn" type="submit">${reg?'Create account':'Log in'}</button></form></div>`;
+}
+async function doAuth(){
+  const reg=S.mode==='register';
+  const body={email:$('#a_email').value,password:$('#a_pw').value};
+  if(reg){body.name=$('#a_name').value;body.area=$('#a_area').value;body.role=$('#a_role').value}
+  try{
+    const d=await api(reg?'/users':'/sessions','POST',body);
+    S.tok=d.token;try{localStorage.setItem('ll_tok',d.token)}catch(e){}
+    S.user=d.user;S.authErr='';await afterLogin();
+  }catch(e){S.authErr=e.message;const el=$('#a_err');if(el)el.textContent=e.message}
+}
+async function refreshMe(){const d=await api('/me');S.user=d.user;S.rating=d.rating;S.unread=d.unread}
+async function afterLogin(){
+  await refreshMe();S.tab='market';
+  api('/transactions').then(t=>{S.txs=t;if(S.user&&S.tab==='market'&&!$('#q:focus'))R()}).catch(()=>{});
+  await go('market');
+}
+function logout(expired){
+  S.tok=null;S.user=null;try{localStorage.removeItem('ll_tok')}catch(e){}
+  Object.assign(S,{txs:null,listings:null,mine:null,report:null,fc:null,circ:null,credit:null,notes:null,points:null,tab:'market',cat:'All',q:'',sub:'stock',mode:'login',authErr:'',admin:{open:false,listings:null,users:null}});
+  closeModal();R();if(expired===true)toast('Please log in again.');
+}
+
+// ---------- app shell ----------
+function R(){
+  LLChart.destroyAll();
+  if(!S.user)return authView();
+  const act=S.txs?S.txs.filter(t=>(t.as==='seller'&&t.status==='pending')||(t.as==='buyer'&&['pending','accepted'].includes(t.status))).length:0;
+  $('#app').innerHTML=`<header><h1>LocalLoop</h1><span class="pts" aria-label="LoopPoints balance">${S.user.points} LP</span></header><main id="m"></main>
+  <nav aria-label="Main">${TABS.map(([k,i,n])=>`<button class="${S.tab===k?'on':''}" onclick="go('${k}')"><b aria-hidden="true">${i}</b>${n}${k==='req'&&act?' ('+act+')':''}${k==='me'&&S.unread?' ('+S.unread+')':''}</button>`).join('')}</nav>`;
+  ({market:mk,req:rq,sell:sl,circ:ci,me:me})[S.tab]();
+}
+const LOAD={
+  async market(){if(!S.cats)S.cats=await api('/categories');S.listings=await api('/listings')},
+  async req(){S.txs=await api('/transactions');await refreshMe()},
+  async sell(){
+    if(!isSeller())return;
+    if(!S.cats)S.cats=await api('/categories');
+    S.mine=await api('/listings?seller=me');
+    if(S.sub==='rep')S.report=await api('/reports/weekly');
+    if(S.sub==='fc')S.fc=await api('/forecasts','POST');
+  },
+  async circ(){const d=await api('/circles');S.circ=d.circles;S.credit=d.credit},
+  async me(){
+    await refreshMe();
+    const [p,n]=await Promise.all([api('/points'),api('/notifications')]);S.points=p;S.notes=n;
+    if(S.user.role==='admin'&&S.admin.open)await loadAdmin();
+    if(S.unread){await api('/notifications','PATCH',{read:true});S.unread=0}
+  }
+};
+async function go(tab){S.tab=tab;R();await run(async()=>{await LOAD[tab]();if(S.tab===tab)R()})}
+
+// ---------- modal ----------
+function modal(h){
+  const was=!!$('#modal .sheet');
+  $('#modal').innerHTML=`<div class="sheet" onclick="if(event.target===this)closeModal()" role="dialog" aria-modal="true"><div class="${was?'still':''}">${h}<div style="height:8px"></div><button class="btn o" onclick="closeModal()">Close</button></div></div>`;
+}
+function closeModal(){$('#modal').innerHTML='';S.sheetId=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// ---------- market ----------
+function mk(){
+  const chips=['All','Surplus',...(S.cats||[]).map(c=>c.name)];
+  $('#m').innerHTML=`<input type="search" id="q" aria-label="Search" placeholder="Search food, services, repairs" value="${esc(S.q)}" oninput="S.q=this.value;renderList()">
+  <div class="chips">${chips.map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}" onclick="S.cat=this.dataset.c;R()">${esc(c)}</button>`).join('')}</div><div id="l"></div>`;
+  renderList();
+}
+function priceText(x){return x.currentPrice>0?P(x.currentPrice):(x.pointsPrice?x.pointsPrice+' LP':'Free')}
+const card=x=>`<div class="card row" role="button" tabindex="0" onclick="showListing(${x.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showListing(${x.id})}">
+  <div class="em" aria-hidden="true">${esc(x.icon)}</div><div class="grow"><b>${esc(x.title)}</b>
+  <div class="mut">${esc(x.seller)} · ${x.rating?'★'+x.rating:'New'} · ${esc(x.area||'')}</div>
+  <div class="row" style="margin-top:4px;gap:6px;flex-wrap:wrap"><span class="price">${priceText(x)}</span>${x.discountPrice!==null?`<span class="was">${P(x.price)}</span>`:''}${x.type==='surplus'?'<span class="tag s">Surplus</span>':(x.discountPrice!==null?'<span class="tag s">Sale</span>':'')}${x.pointsPrice&&x.currentPrice>0?`<span class="tag">or ${x.pointsPrice} LP</span>`:''}</div></div></div>`;
+function renderList(){
+  const el=$('#l');if(!el)return;
+  if(!S.listings){el.innerHTML='<p class="mut">Loading…</p>';return}
+  const q=S.q.toLowerCase();
+  const a=S.listings.filter(x=>(S.cat==='All'||(S.cat==='Surplus'?x.type==='surplus':x.category===S.cat))&&(x.title+' '+x.seller).toLowerCase().includes(q));
+  el.innerHTML=a.map(card).join('')||'<p class="mut">Nothing matches. Try another word or category.</p>';
+}
+function showListing(id){S.qty=1;openListing(id)}
+function setQty(d){S.qty=Math.max(1,S.qty+d);openListing(S.sheetId)}
+function openListing(id){
+  const x=(S.listings||[]).find(l=>l.id===id);if(!x)return;
+  S.sheetId=id;
+  const own=x.sellerId===S.user.id,canBuy=x.currentPrice>0,canSwap=!!x.pointsPrice;
+  S.qty=Math.min(Math.max(1,S.qty),Math.min(x.quantity,50));
+  const enough=S.user.points>=(x.pointsPrice||0);
+  let actions='';
+  if(own)actions='<p class="mut">This is your listing.</p>';
+  else if(S.user.role==='admin')actions='<p class="mut">Admins cannot place requests.</p>';
+  else{
+    if(canBuy)actions+=`<p><span class="price">${P(x.currentPrice)}</span>${x.discountPrice!==null?`<span class="was">${P(x.price)}</span>`:''} each</p>
+      ${x.quantity>1?`<div class="row" style="margin-bottom:8px"><span class="mut">Quantity</span><button class="chip" aria-label="Less" onclick="setQty(-1)">−</button><b>${S.qty}</b><button class="chip" aria-label="More" onclick="setQty(1)">+</button></div>`:''}
+      <div class="mut">Pay with</div><div class="opt">${Object.entries(PAY_LABEL).map(([k,v])=>`<button class="chip ${S.pay===k?'on':''}" onclick="S.pay='${k}';openListing(${x.id})">${v}</button>`).join('')}</div>
+      <button class="btn" onclick="sendReq(${x.id},'purchase')">Request to buy · ${P(x.currentPrice*S.qty)}</button>`;
+    if(canSwap)actions+=`<div style="height:8px"></div><button class="btn ${canBuy?'o':''}" ${enough?'':'disabled'} onclick="sendReq(${x.id},'swap')">Swap for ${x.pointsPrice} LoopPoints</button>${enough?'':`<p class="mut">You need ${x.pointsPrice-S.user.points} more LoopPoints. Offer a skill to earn them.</p>`}`;
+  }
+  modal(`<div class="row"><div class="em" aria-hidden="true">${esc(x.icon)}</div><div class="grow"><h1 style="font-size:18px">${esc(x.title)}</h1>
+    <div class="mut">${esc(x.seller)} · ${x.rating?'★'+x.rating+' ('+x.ratingCount+')':'New seller'} · ${esc(x.area||'')}</div></div></div>
+    <p>${esc(x.description||'')}</p><div class="mut" style="margin-bottom:10px">${x.quantity} left</div>${actions}`);
+}
+async function sendReq(id,kind){
+  await run(async()=>{
+    await api('/transactions','POST',{listingId:id,type:kind,quantity:kind==='swap'?1:S.qty,paymentMethod:S.pay});
+    closeModal();S.qty=1;S.txs=null;toast('Request sent');await go('req');
+  });
+}
+
+// ---------- requests ----------
+function rq(){
+  if(!S.txs){$('#m').innerHTML='<p class="mut">Loading…</p>';return}
+  if(!S.txs.length){$('#m').innerHTML='<div class="card"><b>No requests yet</b><p class="mut">Find a deal in the Market tab and send a request. You will track it here.</p></div>';return}
+  const inc=S.txs.filter(t=>t.as==='seller'),mine=S.txs.filter(t=>t.as==='buyer');
+  $('#m').innerHTML=(inc.length?'<h2>Requests to you</h2>'+inc.map(txCard).join(''):'')+(mine.length?'<h2>Your requests</h2>'+mine.map(txCard).join(''):'');
+}
+function txCard(t){
+  const i=STEPS.indexOf(t.status),buyer=t.as==='buyer';
+  const pay=t.type==='swap'?`${t.pointsPrice||''} LP via LoopPoints`:`${P(t.total)} via ${PAY_LABEL[t.payMethod]||'n/a'} · ${t.payStatus==='paid'?'Paid':'Unpaid'}`;
+  let act='';
+  if(buyer&&t.status==='pending')act=`<button class="btn sm o" onclick="txAct(${t.id},'cancel')">Cancel request</button>`;
+  else if(buyer&&t.status==='accepted')act=`<button class="btn sm" onclick="txAct(${t.id},'complete')">Confirm pickup or service done</button>`;
+  else if(!buyer&&t.status==='pending')act=`<div class="row"><button class="btn sm" onclick="txAct(${t.id},'accept')">Accept</button><button class="btn sm o" onclick="txAct(${t.id},'decline')">Decline</button></div>`;
+  else if(!buyer&&t.status==='accepted')act='<span class="mut">Waiting for the buyer to confirm pickup.</span>';
+  else if(buyer&&t.status==='completed')act=t.rated?`<span class="mut">You rated ${'★'.repeat(t.rated)}</span>`:`<div class="mut">Rate ${esc(t.seller)}</div><input id="rc_${t.id}" maxlength="200" placeholder="Short review (optional)" aria-label="Short review (optional)">${[1,2,3,4,5].map(n=>`<button class="star" aria-label="${n} star${n>1?'s':''}" onclick="rate(${t.id},${n})">☆</button>`).join('')}`;
+  return `<div class="card"><div class="row sp"><b>${esc(t.icon)} ${esc(t.title)}${t.quantity>1?' ×'+t.quantity:''}</b><span class="tag">${ST_LABEL[t.status]||esc(t.status)}</span></div>
+  <div class="mut">${buyer?esc(t.seller):'From '+esc(t.buyer)} · ${t.type==='swap'?'Swap':'Purchase'}</div>
+  ${i>=0?`<div class="steps">${STEPS.map((s,j)=>`<i class="${j<=i?'d':''}"></i>`).join('')}</div>`:''}
+  <div class="mut">Payment: ${pay}</div>${act?'<div style="height:8px"></div>'+act:''}</div>`;
+}
+async function txAct(id,a){
+  await run(async()=>{
+    await api('/transactions/'+id,'PATCH',{status:NEW_STATUS[a]});
+    await refreshMe();S.txs=await api('/transactions');R();
+    toast({accept:'Request accepted',decline:'Request declined',cancel:'Request cancelled',complete:'Order completed'}[a]);
+  });
+}
+async function rate(id,n){await run(async()=>{const el=$('#rc_'+id),comment=el?el.value.trim():'';await api('/reviews','POST',{transactionId:id,rating:n,comment:comment||undefined});S.txs=await api('/transactions');R();toast('Review saved')})}
+
+// ---------- my shop ----------
+function sl(){
+  if(!isSeller()){
+    $('#m').innerHTML=S.user.role==='admin'
+      ?'<div class="card"><b>Admin account</b><p class="mut">Admins moderate listings and users from the Me tab.</p></div>'
+      :'<div class="card"><b>Open your shop</b><p class="mut">Switch your account to buyer and seller to post items, record sales and see reports.</p><button class="btn" onclick="openShop()">Open my shop</button></div>';
+    return;
+  }
+  const subs=`<div class="chips">${[['stock','Stock and sales'],['rep','Weekly report'],['fc','AI forecast']].map(([k,n])=>`<button class="chip ${S.sub===k?'on':''}" onclick="setSub('${k}')">${n}</button>`).join('')}</div>`;
+  $('#m').innerHTML=subs+(S.sub==='stock'?stockView():S.sub==='rep'?repView():fcView());
+  drawCharts();
+}
+async function setSub(k){S.sub=k;R();await run(async()=>{await LOAD.sell();R()})}
+async function openShop(){await run(async()=>{await api('/me','PATCH',{role:'both'});await refreshMe();toast('Your shop is open');await go('sell')})}
+function stockView(){
+  if(!S.mine)return '<p class="mut">Loading…</p>';
+  const add='<button class="btn" onclick="openForm()">+ Post an item</button><div style="height:10px"></div>';
+  if(!S.mine.length)return add+'<div class="card"><b>No items yet</b><p class="mut">Post your first item to start selling.</p></div>';
+  return add+'<p class="mut">Tap Record sale at the counter. Stock drops and low-stock alerts fire automatically.</p>'+S.mine.map(i=>{
+    const low=i.quantity<=i.lowStockLevel;
+    return `<div class="card"><div class="row"><div class="em" aria-hidden="true">${esc(i.icon)}</div><div class="grow"><b>${esc(i.title)}</b> ${low?'<span class="tag r">Low stock</span>':''}
+    <div class="mut">${priceText(i)}${i.discountPrice!==null?' (sale)':''} · alert at ${i.lowStockLevel}</div>
+    <div class="bar" style="margin-top:6px"><i class="${low?'l':''}" style="width:${Math.min(100,i.quantity/Math.max(1,i.lowStockLevel*3)*100)}%"></i></div></div><b style="font-size:20px">${i.quantity}</b></div>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button class="btn sm" onclick="sellOne(${i.id})" ${i.quantity?'':'disabled'}>Record sale</button><button class="btn sm o" onclick="restock(${i.id})">Restock +10</button><button class="btn sm o" onclick="openForm(${i.id})">Edit</button><button class="btn sm o" onclick="removeItem(${i.id})">Remove</button></div></div>`}).join('');
+}
+async function sellOne(id){await run(async()=>{const r=await api(`/listings/${id}/sales`,'POST',{quantity:1});S.mine=await api('/listings?seller=me');S.report=null;S.fc=null;await refreshMe();R();toast(r.low?'Sold 1. Low stock!':'Sold 1')})}
+async function restock(id){await run(async()=>{await api(`/listings/${id}/stock`,'PATCH',{change:10});S.mine=await api('/listings?seller=me');S.fc=null;R();toast('Added 10 to stock')})}
+async function removeItem(id){if(!confirm('Remove this item from your shop?'))return;await run(async()=>{await api('/listings/'+id,'DELETE');S.mine=await api('/listings?seller=me');S.listings=null;R();toast('Item removed')})}
+
+const iconBtn=i=>`<button type="button" class="chip ${S.formIcon===i?'on':''}" data-i="${i}" onclick="pickIcon(this)" aria-label="Icon ${i}">${i}</button>`;
+function pickIcon(b){S.formIcon=b.dataset.i;document.querySelectorAll('#f_icons .chip').forEach(c=>c.classList.toggle('on',c===b))}
+function openForm(id){
+  const x=id?S.mine.find(l=>l.id===id):null;S.formIcon=x?x.icon:ICONS[0];
+  modal(`<h1 style="font-size:18px;margin-bottom:10px">${x?'Edit item':'Post an item'}</h1>
+  <label class="f" for="f_title">Title</label><input id="f_title" maxlength="150" value="${esc(x?x.title:'')}">
+  <label class="f" for="f_desc">Description (optional)</label><textarea id="f_desc" rows="2" maxlength="1000">${esc(x?x.description:'')}</textarea>
+  <div class="two"><div><label class="f" for="f_type">Type</label><select id="f_type">${[['product','Product'],['service','Service'],['surplus','Surplus deal']].map(([k,v])=>`<option value="${k}" ${x&&x.type===k?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div><label class="f" for="f_cat">Category</label><select id="f_cat">${(S.cats||[]).map(c=>`<option value="${c.id}" ${x&&x.categoryId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div>
+  <div class="two"><div><label class="f" for="f_price">Regular price (₱)</label><input id="f_price" type="number" min="0" step="0.01" value="${x?x.price:''}"></div>
+  <div><label class="f" for="f_sale">Sale price (₱, optional)</label><input id="f_sale" type="number" min="0.01" step="0.01" value="${x&&x.discountPrice!==null?x.discountPrice:''}"></div></div>
+  <div class="two"><div><label class="f" for="f_pts">LoopPoints price (optional)</label><input id="f_pts" type="number" min="1" step="1" value="${x&&x.pointsPrice?x.pointsPrice:''}"></div>
+  <div><label class="f" for="f_qty">Quantity in stock</label><input id="f_qty" type="number" min="0" step="1" value="${x?x.quantity:'1'}"></div></div>
+  <label class="f" for="f_low">Low stock alert at</label><input id="f_low" type="number" min="0" step="1" value="${x?x.lowStockLevel:'5'}">
+  <div class="mut">Icon</div><div class="icons" id="f_icons">${ICONS.map(iconBtn).join('')}</div>
+  <div class="err" id="f_err" role="alert"></div>
+  <button class="btn" onclick="saveForm(${id||0})">${x?'Save changes':'Post item'}</button>`);
+}
+async function saveForm(id){
+  const v=k=>$('#'+k).value.trim();
+  const body={title:v('f_title'),description:v('f_desc'),type:v('f_type'),categoryId:Number(v('f_cat')),
+    price:v('f_price')===''?0:Number(v('f_price')),discountPrice:v('f_sale')===''?null:Number(v('f_sale')),
+    pointsPrice:v('f_pts')===''?null:Number(v('f_pts')),quantity:v('f_qty')===''?0:Number(v('f_qty')),
+    lowStockLevel:v('f_low')===''?0:Number(v('f_low')),icon:S.formIcon};
+  try{
+    await api(id?'/listings/'+id:'/listings',id?'PUT':'POST',body);
+    closeModal();S.mine=await api('/listings?seller=me');S.listings=null;S.fc=null;R();toast(id?'Item updated':'Item posted');
+  }catch(e){const el=$('#f_err');if(el)el.textContent=e.message}
+}
+function repView(){
+  const r=S.report;if(!r)return '<p class="mut">Loading…</p>';
+  if(!r.total)return '<div class="card"><b>No sales this week</b><p class="mut">Record a sale or complete an order and it will show up here.</p></div>';
+  const mx=Math.max(...r.days.map(d=>d.amount),1),ok=LLChart.available();
+  const chart=ok?'<div class="chartbox"><canvas id="ch_sales" role="img" aria-label="Bar chart of sales in pesos for each of the last 7 days"></canvas></div>'
+    :`<div class="chart">${r.days.map(d=>`<div><i style="height:${d.amount/mx*85}%"></i>${d.label}</div>`).join('')}</div>`;
+  const share=ok&&r.best.length?'<h2>Share of sales</h2><div class="card"><div class="chartbox"><canvas id="ch_best" role="img" aria-label="Doughnut chart of sales by item for the last 7 days"></canvas></div></div>':'';
+  return `<div class="card"><div class="mut">Last 7 days</div><h1>${P(r.total)}</h1><div class="mut">${r.items} items sold</div>${chart}</div>${share}
+  <h2>Best sellers</h2>`+r.best.map(b=>`<div class="card row sp"><span>${esc(b.icon)} ${esc(b.title)}</span><b>${P(b.amount)}</b></div>`).join('');
+}
+function fcView(){
+  if(!S.fc)return '<p class="mut">Loading…</p>';
+  if(!S.fc.length)return '<div class="card"><b>No items yet</b><p class="mut">Post an item first.</p></div>';
+  const ready=S.fc.filter(i=>i.enough);
+  const chart=ready.length&&LLChart.available()?`<div class="card"><b>Stock now vs expected sales</b><div class="chartbox" style="height:${Math.max(190,70+ready.length*48)}px"><canvas id="ch_fc" role="img" aria-label="Bar chart comparing the stock you have now with the expected sales for the next 7 days, for each item"></canvas></div></div>`:'';
+  return '<p class="mut">Predicted from your last 3 days of sales (moving average). Needs sales on at least 3 different days.</p>'+chart+S.fc.map(i=>{
+    if(!i.enough)return `<div class="card"><div class="row sp"><b>${esc(i.icon)} ${esc(i.title)}</b><span class="tag">Not enough data</span></div><div class="mut">Sell this item on at least 3 different days to get a forecast.</div></div>`;
+    return `<div class="card"><div class="row sp"><b>${esc(i.icon)} ${esc(i.title)}</b><span class="tag ${i.restock?'r':''}">${i.restock?'Restock soon':'On track'}</span></div>
+    <div class="mut">Expected next 7 days: <b>${i.expected}</b> · stock lasts about ${i.daysLeft===null?'a long time':i.daysLeft+' days'}</div>${i.restock?`<div style="margin-top:6px">Order about ${i.orderMore} more.</div>`:''}</div>`}).join('');
+}
+
+// ---------- circles ----------
+function ci(){
+  if(!S.circ){$('#m').innerHTML='<p class="mut">Loading…</p>';return}
+  const sc=S.credit.score;
+  $('#m').innerHTML=`<div class="card"><b>Credit readiness</b><div class="bar" style="margin:8px 0"><i style="width:${sc}%"></i></div>
+  <div class="mut">${sc}/100 · ${sc>=70?'Eligible for a micro-credit review':'Keep trading and contributing to reach 70'}. No real loans or interest in this prototype.</div></div>
+  <div class="row sp"><h2>Savings circles</h2><button class="btn sm o" onclick="openCircleForm()">+ New</button></div>`+S.circ.map(c=>`<div class="card"><div class="row sp"><b>${esc(c.name)}</b>${c.joined?'<span class="tag">Member</span>':''}</div>
+  <div class="mut">${P(c.amount)} ${FREQ[c.frequency]} · ${c.members} members</div>
+  ${c.joined?`<div class="mut" style="margin:6px 0">You have contributed ${c.paid} time${c.paid===1?'':'s'} (${P(c.paid*c.amount)})</div><button class="btn sm" onclick="payCircle(${c.id})">Contribute ${P(c.amount)}</button>`:`<div style="height:8px"></div><button class="btn sm o" onclick="joinCircle(${c.id})">Join circle</button>`}</div>`).join('');
+}
+async function joinCircle(id){await run(async()=>{await api(`/circles/${id}/members`,'POST');await LOAD.circ();R();toast('You joined the circle')})}
+async function payCircle(id){await run(async()=>{await api(`/circles/${id}/contributions`,'POST');await LOAD.circ();R();toast('Contribution recorded')})}
+function openCircleForm(){
+  modal(`<h1 style="font-size:18px;margin-bottom:10px">New savings circle</h1>
+  <label class="f" for="c_name">Circle name</label><input id="c_name" maxlength="100">
+  <div class="two"><div><label class="f" for="c_amt">Contribution (₱)</label><input id="c_amt" type="number" min="1" step="0.01"></div>
+  <div><label class="f" for="c_freq">How often</label><select id="c_freq"><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly" selected>Monthly</option></select></div></div>
+  <div class="err" id="c_err" role="alert"></div><button class="btn" onclick="saveCircle()">Create circle</button>`);
+}
+async function saveCircle(){
+  try{
+    await api('/circles','POST',{name:$('#c_name').value,amount:Number($('#c_amt').value),frequency:$('#c_freq').value});
+    closeModal();await LOAD.circ();R();toast('Circle created');
+  }catch(e){const el=$('#c_err');if(el)el.textContent=e.message}
+}
+
+// ---------- me ----------
+function me(){
+  const u=S.user,roleL={buyer:'Buyer',seller:'Seller',both:'Buyer and seller',admin:'Admin'}[u.role];
+  $('#m').innerHTML=`<div class="card"><div class="row sp"><div><b>${esc(u.name)}</b><div class="mut">${roleL} · ${S.rating?'★'+S.rating:'No reviews yet'}</div></div>
+  <div style="text-align:right"><div class="price" style="font-size:24px">${u.points}</div><div class="mut">LoopPoints</div></div></div></div>
+  <h2>Points history</h2><div class="card">${!S.points?'<span class="mut">Loading…</span>':S.points.length?S.points.map(l=>`<div class="row sp" style="padding:4px 0"><span>${esc(l.label)}<div class="mut">${fmt(l.date)}</div></span><b style="color:${l.points>0?'var(--g)':'var(--r)'}">${l.points>0?'+':''}${l.points}</b></div>`).join(''):'<span class="mut">No points activity yet.</span>'}</div>
+  <h2>Notifications</h2>${!S.notes?'<p class="mut">Loading…</p>':S.notes.length?S.notes.map(n=>`<div class="card">${n.read?'':'<span class="tag s">New</span> '}${esc(n.message)}<div class="mut">${fmt(n.date)}</div></div>`).join(''):'<p class="mut">No notifications yet.</p>'}
+  ${u.role==='admin'?adminView():''}
+  <div style="height:10px"></div><button class="btn o" onclick="logout()">Log out</button>`;
+}
+async function loadAdmin(){const [l,u]=await Promise.all([api('/admin/listings'),api('/admin/users')]);S.admin.listings=l;S.admin.users=u}
+async function toggleAdmin(){S.admin.open=!S.admin.open;R();if(S.admin.open)await run(async()=>{await loadAdmin();R()})}
+function adminView(){
+  const a=S.admin;
+  let h=`<h2>Admin</h2><button class="btn sm o" onclick="toggleAdmin()">${a.open?'Hide':'Show'} moderation view</button>`;
+  if(!a.open)return h;
+  if(!a.listings||!a.users)return h+'<p class="mut">Loading…</p>';
+  h+='<h2>Listings</h2>'+a.listings.map(x=>`<div class="card row sp" style="${x.status==='removed'?'opacity:.55':''}"><span>${esc(x.icon)} ${esc(x.title)}<div class="mut">${esc(x.seller)} · ${esc(x.status.replace('_',' '))}</div></span>${x.status==='removed'?`<button class="btn sm o" onclick="modListing(${x.id},'active')">Restore</button>`:`<button class="btn sm o" onclick="modListing(${x.id},'removed')">Remove</button>`}</div>`).join('');
+  h+='<h2>Users</h2>'+a.users.map(u=>`<div class="card row sp" style="${u.active?'':'opacity:.55'}"><span>${esc(u.name)}<div class="mut">${esc(u.email)} · ${esc(u.role)}</div></span>${u.role==='admin'?'':`<button class="btn sm o" onclick="modUser(${u.id},${!u.active})">${u.active?'Deactivate':'Activate'}</button>`}</div>`).join('');
+  return h;
+}
+async function modListing(id,status){await run(async()=>{await api('/admin/listings/'+id,'PATCH',{status});await loadAdmin();S.listings=null;R();toast(status==='removed'?'Listing removed':'Listing restored')})}
+async function modUser(id,active){await run(async()=>{await api('/admin/users/'+id,'PATCH',{active});await loadAdmin();R();toast(active?'User activated':'User deactivated')})}
+
+// ---------- start ----------
+(async()=>{
+  if(S.tok){
+    try{await refreshMe();await afterLogin()}
+    catch(e){S.tok=null;try{localStorage.removeItem('ll_tok')}catch(x){}R()}
+  }else R();
+})();
+</script></body></html>
